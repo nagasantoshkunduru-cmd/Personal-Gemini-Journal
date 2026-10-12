@@ -15,12 +15,16 @@
   }
   
   html:not([data-theme="light"]),
-  html:not([data-theme="light"]) body,
+  html:not([data-theme="light"]) body {
+    background-color: #000000 !important;
+    background: #000000 !important;
+  }
+  
   html:not([data-theme="light"]) #root,
   html:not([data-theme="light"]) .app-container,
   html:not([data-theme="light"]) main {
-    background-color: #000000 !important;
-    background: #000000 !important;
+    background-color: transparent !important;
+    background: transparent !important;
   }
 
   html[data-theme="light"] #root,

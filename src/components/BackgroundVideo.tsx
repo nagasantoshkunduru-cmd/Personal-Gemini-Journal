@@ -1,37 +1,89 @@
+import { useEffect, useRef } from 'react';
+
 export function BackgroundVideo() {
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    // Enforce required muted attributes directly on DOM element for mobile & desktop autoplay policies
+    video.muted = true;
+    video.defaultMuted = true;
+    video.playsInline = true;
+    video.setAttribute('muted', '');
+    video.setAttribute('playsinline', '');
+    video.setAttribute('webkit-playsinline', '');
+
+    const playVideo = () => {
+      if (!video) return;
+      video.muted = true;
+      video.play().catch(() => {});
+    };
+
+    playVideo();
+
+    // Universal interaction listeners to kickstart playback if browser policy initially held it
+    const handleInteraction = () => {
+      if (video.paused) {
+        playVideo();
+      }
+    };
+
+    window.addEventListener('pointerdown', handleInteraction, { once: true, passive: true });
+    window.addEventListener('touchstart', handleInteraction, { once: true, passive: true });
+    window.addEventListener('keydown', handleInteraction, { once: true });
+    window.addEventListener('scroll', handleInteraction, { once: true, passive: true });
+
+    return () => {
+      window.removeEventListener('pointerdown', handleInteraction);
+      window.removeEventListener('touchstart', handleInteraction);
+      window.removeEventListener('keydown', handleInteraction);
+      window.removeEventListener('scroll', handleInteraction);
+    };
+  }, []);
+
   return (
-    <>
-      {/* 1. HTML5 FIXED BACKGROUND VIDEO */}
+    <div
+      className="fixed inset-0 w-full h-full pointer-events-none select-none overflow-hidden"
+      style={{
+        position: 'fixed',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        width: '100vw',
+        height: '100vh',
+        zIndex: 0,
+        pointerEvents: 'none',
+      }}
+      aria-hidden="true"
+    >
       <video
+        ref={videoRef}
+        src="/background.mp4"
         autoPlay
         loop
         muted
         playsInline
-        className="fixed inset-0 -z-10 object-cover w-full h-full pointer-events-none select-none"
+        preload="auto"
+        className="w-full h-full object-cover pointer-events-none select-none"
         style={{
-          position: 'fixed',
-          inset: 0,
-          zIndex: -10,
-          objectFit: 'cover',
           width: '100%',
           height: '100%',
+          objectFit: 'cover',
         }}
-      >
-        <source src="/background.mp4" type="video/mp4" />
-        <source src="/wallpaper.mp4" type="video/mp4" />
-        <source src="/Copy%20Of%20Animated%20Dots.mp4" type="video/mp4" />
-      </video>
-
-      {/* 2. READABILITY & CONTRAST DARK OVERLAY */}
-      <div
-        className="fixed inset-0 -z-10 bg-black/60 backdrop-blur-[2px] pointer-events-none select-none"
-        style={{
-          position: 'fixed',
-          inset: 0,
-          zIndex: -10,
+        onCanPlay={(e) => {
+          const v = e.currentTarget;
+          v.muted = true;
+          v.play().catch(() => {});
         }}
-        aria-hidden="true"
+        onLoadedData={(e) => {
+          const v = e.currentTarget;
+          v.muted = true;
+          v.play().catch(() => {});
+        }}
       />
-    </>
+    </div>
   );
 }

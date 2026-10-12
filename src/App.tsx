@@ -244,7 +244,7 @@ export default function App() {
   // Initial authentication initialization screen
   if (!authInitialized) {
     return (
-      <div className="relative isolate min-h-screen flex flex-col items-center justify-center text-white">
+      <div className="relative min-h-screen flex flex-col items-center justify-center text-white bg-transparent">
         <BackgroundVideo />
         <img
           src="/metallic_star_logo.png"
@@ -259,7 +259,7 @@ export default function App() {
   // If user is unauthenticated, show the Cosmic Landing Page as the root entry
   if (!currentUser) {
     return (
-      <div className="relative isolate min-h-screen text-[#E0E0E0] flex flex-col font-sans selection:bg-[#4285F4]/30 selection:text-white">
+      <div className="relative min-h-screen text-[#E0E0E0] flex flex-col font-sans selection:bg-[#4285F4]/30 selection:text-white bg-transparent">
         <LandingPage
           onOpenLogin={() => {
             setAuthModalStep('auth');
@@ -313,7 +313,7 @@ export default function App() {
     <div
       className={`${
         isChatting ? 'h-[100dvh] max-h-[100dvh] overflow-hidden' : 'min-h-screen'
-      } relative isolate text-[#E0E0E0] flex flex-col font-sans selection:bg-[#4285F4]/30 selection:text-white`}
+      } relative text-[#E0E0E0] flex flex-col font-sans selection:bg-[#4285F4]/30 selection:text-white bg-transparent`}
     >
       {/* Global Fixed Background Video & Overlay across Dashboard */}
       <BackgroundVideo />

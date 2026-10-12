@@ -1,4 +1,4 @@
-# Personal Gemini Journal 🌌
+# Personal Gemini Journal
 
 A production-grade, full-stack AI journaling application built with React, Vite, Node.js/Express, Google Cloud Platform (Cloud Run, Firestore), Firebase Auth, and the Google Gen AI SDK.
 

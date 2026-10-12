@@ -227,7 +227,7 @@ export function AuthModal({
   return (
     <div
       id="auth-modal"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-md transition-opacity animate-in fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45 backdrop-blur-sm transition-opacity animate-in fade-in"
       onClick={() => {
         if (isDismissible && step !== 'name_prompt') onClose();
       }}
@@ -305,31 +305,24 @@ export function AuthModal({
               </div>
             </div>
           </div>
-
-          <div className="pt-4 border-t border-white/[0.04]">
-            <div className="flex items-center gap-1.5 text-[11px] text-emerald-400/80 font-medium">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-              <span>OWASP &amp; Agentic Threat Protected</span>
-            </div>
-          </div>
         </div>
 
         {/* Right Panel: Authentication Form & Dynamic Onboarding Content */}
         <div className="flex-1 flex flex-col justify-between p-4 sm:p-8 bg-[#0E0E10] overflow-y-auto md:overflow-visible">
           {/* Step 1: Login / Sign-up Forms */}
           {step === 'auth' ? (
-            <div className="flex-1 flex flex-col justify-between gap-3">
+            <div className="flex-1 flex flex-col justify-between gap-4">
               {/* Header */}
               <div className="pb-4 border-b border-[#1E1E20] flex items-center justify-between">
                 <div>
                   <h2 className="text-base font-bold text-white flex items-center gap-2">
-                    {mode === 'signin' ? 'Sign In' : 'Create Secure Account'}
+                    {mode === 'signin' ? 'Sign In' : 'Create Account'}
                     <span className="md:hidden">
                       <img src="/metallic_star_logo.png" alt="logo" className="h-5 w-auto filter drop-shadow-[0_0_6px_rgba(255,255,255,0.2)]" />
                     </span>
                   </h2>
                   <p className="text-xs text-[#808080]">
-                    {mode === 'signin' ? 'Access your private journal workspace' : 'Get started with strict data isolation'}
+                    {mode === 'signin' ? 'Access your private journal workspace' : 'Get started with your personal sanctuary'}
                   </p>
                 </div>
                 {isDismissible && (
@@ -529,7 +522,7 @@ export function AuthModal({
                 </form>
 
                 {/* Mode Switcher Link */}
-                <div className="flex items-center justify-between text-xs pt-1">
+                <div className="flex items-center justify-between text-xs pt-3 border-t border-[#1E1E20]/60">
                   <span className="text-[#808080]">
                     {mode === 'signin' ? "Don't have an account?" : 'Already have an account?'}
                   </span>
@@ -543,14 +536,6 @@ export function AuthModal({
                   >
                     {mode === 'signin' ? 'Create one now' : 'Sign in here'}
                   </button>
-                </div>
-              </div>
-
-              {/* Bottom Safety Notice */}
-              <div className="border-t border-[#1E1E20] pt-4 mt-auto">
-                <div className="p-2.5 bg-[#161618] rounded-xl border border-[#2A2A2D] flex items-center gap-2 text-[10px] text-[#808080] leading-normal">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                  <span>Strict isolated vaults: Journal logs are sandboxed per UID under your authenticated credentials.</span>
                 </div>
               </div>
             </div>

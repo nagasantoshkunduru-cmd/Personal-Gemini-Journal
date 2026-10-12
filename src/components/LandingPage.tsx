@@ -1,11 +1,11 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import {
   ArrowRight,
-  ShieldCheck,
   Brain,
   Mic,
   Lock
 } from 'lucide-react';
+import { BackgroundVideo } from './BackgroundVideo';
 
 interface LandingPageProps {
   onOpenLogin: () => void;
@@ -20,84 +20,13 @@ export function LandingPage({
   onOpenSandbox,
   onOpenSecurityInspector,
 }: LandingPageProps) {
-  // Deterministic starfield array for cosmic background
-  const stars = useMemo(() => {
-    return Array.from({ length: 65 }, (_, i) => {
-      const top = ((i * 37) % 97) + 1;
-      const left = ((i * 59) % 99) + 0.5;
-      const size = (i % 3 === 0) ? 2.5 : (i % 2 === 0) ? 1.5 : 1;
-      const opacity = 0.25 + ((i * 13) % 60) / 100;
-      const animationDuration = 2.5 + ((i * 7) % 4);
-      const animationDelay = ((i * 11) % 5);
-      return { id: i, top, left, size, opacity, animationDuration, animationDelay };
-    });
-  }, []);
-
   return (
-    <div className="relative isolate min-h-screen text-[#E0E0E0] flex flex-col font-sans overflow-x-hidden selection:bg-purple-500/30 selection:text-white">
-      {/* 1. HTML5 FIXED BACKGROUND VIDEO */}
-      <video
-        autoPlay
-        loop
-        muted
-        playsInline
-        className="fixed inset-0 -z-10 object-cover w-full h-full pointer-events-none select-none"
-        style={{
-          position: 'fixed',
-          inset: 0,
-          zIndex: -10,
-          objectFit: 'cover',
-          width: '100%',
-          height: '100%',
-        }}
-      >
-        <source src="/background.mp4" type="video/mp4" />
-        <source src="/wallpaper.mp4" type="video/mp4" />
-        <source src="/Copy%20Of%20Animated%20Dots.mp4" type="video/mp4" />
-      </video>
-
-      {/* 2. OVERLAY & READABILITY LAYER */}
-      <div
-        className="fixed inset-0 -z-10 bg-black/60 backdrop-blur-[2px] pointer-events-none select-none"
-        style={{
-          position: 'fixed',
-          inset: 0,
-          zIndex: -10,
-        }}
-        aria-hidden="true"
-      />
-
-      {/* 3. AMBIENT RADIAL GLOWS & COSMIC DEPTH */}
-      <div className="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
-        {/* Ambient cosmic glow orbs with deep dark falloff */}
-        <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[700px] h-[550px] bg-gradient-to-b from-purple-700/18 via-indigo-600/10 to-transparent blur-[120px] rounded-full" />
-        <div className="absolute top-[28%] left-1/2 -translate-x-1/2 w-[600px] h-[400px] bg-gradient-to-tr from-cyan-600/10 via-purple-600/12 to-transparent blur-[140px] rounded-full" />
-        <div className="absolute -bottom-40 right-[-10%] w-[500px] h-[500px] bg-indigo-900/10 blur-[150px] rounded-full" />
-        
-        {/* Subtle star particles */}
-        {stars.map((star) => (
-          <div
-            key={star.id}
-            className="absolute rounded-full bg-white transition-opacity"
-            style={{
-              top: `${star.top}%`,
-              left: `${star.left}%`,
-              width: `${star.size}px`,
-              height: `${star.size}px`,
-              opacity: star.opacity,
-              boxShadow: star.size > 2 ? '0 0 6px 1px rgba(255, 255, 255, 0.6)' : 'none',
-              animation: `pulse ${star.animationDuration}s ease-in-out infinite`,
-              animationDelay: `${star.animationDelay}s`,
-            }}
-          />
-        ))}
-
-        {/* Ambient pitch black vignette overlay */}
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_0%,#000000_92%)] opacity-80" />
-      </div>
+    <div className="relative min-h-screen text-[#E0E0E0] flex flex-col font-sans overflow-x-hidden selection:bg-purple-500/30 selection:text-white bg-transparent">
+      {/* 1. HTML5 FIXED BACKGROUND VIDEO & CLEAN READABILITY OVERLAY */}
+      <BackgroundVideo />
 
       {/* 2. TOP NAVIGATION BAR */}
-      <header className="relative z-20 w-full border-b border-white/[0.08] bg-black/80 backdrop-blur-xl sticky top-0">
+      <header className="relative z-20 w-full border-b border-white/[0.08] bg-black/40 backdrop-blur-md sticky top-0">
         <div className="max-w-7xl mx-auto px-4 sm:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
           {/* Brand Logo & Name */}
           <div
@@ -121,19 +50,7 @@ export function LandingPage({
           </div>
 
           {/* Navigation Action Area - Clean, Compact & Non-Overflowing */}
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            {onOpenSecurityInspector && (
-              <button
-                id="landing-security-audit-btn"
-                onClick={onOpenSecurityInspector}
-                className="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-neutral-300 hover:text-white bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.1] transition-all cursor-pointer"
-                title="Verify Zero-Trust Architecture & Threat Models"
-              >
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Security Audit</span>
-              </button>
-            )}
-
+          <div className="flex items-center shrink-0">
             {/* Compact Crisp White "Get Started Free" Action Button */}
             <button
               id="landing-nav-get-started-btn"
@@ -150,7 +67,7 @@ export function LandingPage({
       </header>
 
       {/* 3. HERO SECTION */}
-      <main className="relative z-10 flex-1 flex flex-col justify-center items-center px-4 sm:px-6 pt-6 sm:pt-10 md:pt-14 pb-16 sm:pb-28">
+      <main className="relative z-10 flex-1 flex flex-col justify-center items-center px-4 sm:px-6 pt-6 sm:pt-10 md:pt-14 pb-16 sm:pb-28 bg-transparent">
         <div className="max-w-4xl mx-auto text-center flex flex-col items-center w-full">
           {/* Main Heading with Colorful Gradient Accent Word */}
           <h1 className="font-serif text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-white leading-[1.18] sm:leading-[1.12] mb-4 sm:mb-6 max-w-3xl">
@@ -224,7 +141,7 @@ export function LandingPage({
       </main>
 
       {/* 5. FOOTER */}
-      <footer className="relative z-10 border-t border-white/[0.06] py-6 sm:py-8 text-neutral-500 bg-black">
+      <footer className="relative z-10 border-t border-white/[0.08] py-6 sm:py-8 text-neutral-400 bg-black/40 backdrop-blur-md">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-center text-center">
           <p className="text-xs text-neutral-500 font-medium">© 2026 Gemini Journal • AI powered journal</p>
         </div>
