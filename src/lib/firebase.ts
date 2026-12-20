@@ -2,7 +2,11 @@ import { initializeApp, getApps, getApp } from 'firebase/app';
 import {
   getAuth,
   signInWithPopup,
+  browserPopupRedirectResolver,
   GoogleAuthProvider,
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  sendPasswordResetEmail,
   signOut as firebaseSignOut,
   onAuthStateChanged,
   updateProfile,
@@ -99,6 +103,7 @@ try {
 // Initialize Auth safely
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
+googleProvider.setCustomParameters({ prompt: 'select_account' });
 
 // Initialize Firestore safely with fallback
 function initFirestore() {
@@ -333,14 +338,43 @@ export function onAuthUserChanged(callback: (profile: UserAuthProfile | null) =>
 }
 
 /**
- * Optional Google Sign-In
+ * Google Sign-In via Popup
  */
 export async function signInWithGoogle(): Promise<UserAuthProfile> {
-  const result = await signInWithPopup(auth, googleProvider);
+  const result = await signInWithPopup(auth, googleProvider, browserPopupRedirectResolver);
   clearLocalGuestProfile();
   const profile = formatUserProfile(result.user);
   if (!profile) throw new Error('Failed to retrieve user profile');
   return profile;
+}
+
+/**
+ * Email/Password Sign-In
+ */
+export async function signInWithEmail(email: string, pass: string): Promise<UserAuthProfile> {
+  const result = await signInWithEmailAndPassword(auth, email, pass);
+  clearLocalGuestProfile();
+  const profile = formatUserProfile(result.user);
+  if (!profile) throw new Error('Failed to sign in with email');
+  return profile;
+}
+
+/**
+ * Email/Password Sign-Up
+ */
+export async function signUpWithEmail(email: string, pass: string): Promise<UserAuthProfile> {
+  const result = await createUserWithEmailAndPassword(auth, email, pass);
+  clearLocalGuestProfile();
+  const profile = formatUserProfile(result.user);
+  if (!profile) throw new Error('Failed to create user account');
+  return profile;
+}
+
+/**
+ * Send password reset email
+ */
+export async function resetPassword(email: string): Promise<void> {
+  await sendPasswordResetEmail(auth, email);
 }
 
 /**

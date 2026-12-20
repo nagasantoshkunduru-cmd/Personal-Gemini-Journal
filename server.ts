@@ -13,6 +13,12 @@ dotenv.config();
 const app = express();
 const PORT = 3000;
 
+// Allow Firebase Auth OAuth popups to communicate with the opener window cleanly
+app.use((_req, res, next) => {
+  res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+  next();
+});
+
 // Security & Body Parsing Middleware
 app.use(express.json({ limit: '2mb' }));
 app.use(express.urlencoded({ extended: true, limit: '2mb' }));
