@@ -3,13 +3,9 @@ import {
   getAuth,
   signInWithPopup,
   GoogleAuthProvider,
-  signInWithEmailAndPassword,
-  createUserWithEmailAndPassword,
-  signInAnonymously,
   signOut as firebaseSignOut,
   onAuthStateChanged,
   updateProfile,
-  sendPasswordResetEmail,
   User,
 } from 'firebase/auth';
 import {
@@ -23,6 +19,7 @@ import {
   where,
   orderBy,
   getDocs,
+  getDocFromServer,
 } from 'firebase/firestore';
 import type { JournalEntry, UserAuthProfile } from '../types';
 import { SAMPLE_INITIAL_ENTRIES } from './sampleData';
@@ -77,17 +74,17 @@ export function handleFirestoreError(error: unknown, operationType: OperationTyp
   throw new Error(JSON.stringify(errInfo));
 }
 
-// Build effective Firebase config with fallback to environment variables
+// Build effective Firebase config prioritizing provisioned firebase-applet-config.json
 const rawConfig = (firebaseConfig as any) || {};
 const metaEnv = ((import.meta as any)?.env) || {};
 const effectiveFirebaseConfig = {
-  apiKey: metaEnv.VITE_FIREBASE_API_KEY || rawConfig.apiKey || '',
-  authDomain: metaEnv.VITE_FIREBASE_AUTH_DOMAIN || rawConfig.authDomain || '',
-  projectId: metaEnv.VITE_FIREBASE_PROJECT_ID || rawConfig.projectId || '',
-  storageBucket: metaEnv.VITE_FIREBASE_STORAGE_BUCKET || rawConfig.storageBucket || '',
-  messagingSenderId: metaEnv.VITE_FIREBASE_MESSAGING_SENDER_ID || rawConfig.messagingSenderId || '',
-  appId: metaEnv.VITE_FIREBASE_APP_ID || rawConfig.appId || '',
-  firestoreDatabaseId: metaEnv.VITE_FIRESTORE_DATABASE_ID || rawConfig.firestoreDatabaseId || '(default)',
+  apiKey: rawConfig.apiKey || metaEnv.VITE_FIREBASE_API_KEY || '',
+  authDomain: rawConfig.authDomain || metaEnv.VITE_FIREBASE_AUTH_DOMAIN || '',
+  projectId: rawConfig.projectId || metaEnv.VITE_FIREBASE_PROJECT_ID || '',
+  storageBucket: rawConfig.storageBucket || metaEnv.VITE_FIREBASE_STORAGE_BUCKET || '',
+  messagingSenderId: rawConfig.messagingSenderId || metaEnv.VITE_FIREBASE_MESSAGING_SENDER_ID || '',
+  appId: rawConfig.appId || metaEnv.VITE_FIREBASE_APP_ID || '',
+  firestoreDatabaseId: rawConfig.firestoreDatabaseId || metaEnv.VITE_FIRESTORE_DATABASE_ID || '(default)',
 };
 
 // Initialize Firebase App singleton safely
@@ -119,6 +116,20 @@ function initFirestore() {
 }
 
 export const db = initFirestore();
+
+// Validate Firestore connectivity on startup
+async function testConnection() {
+  try {
+    await getDocFromServer(doc(db, 'test', 'connection'));
+  } catch (error) {
+    if (error instanceof Error && error.message.includes('the client is offline')) {
+      console.error('Please check your Firebase configuration.');
+    }
+  }
+}
+if (typeof window !== 'undefined' && effectiveFirebaseConfig.apiKey) {
+  void testConnection();
+}
 
 // Local Guest Storage Keys
 const GUEST_PROFILE_STORAGE_KEY = 'vault_guest_profile';
@@ -333,55 +344,9 @@ export async function signInWithGoogle(): Promise<UserAuthProfile> {
 }
 
 /**
- * Optional Email/Password Sign-In
- */
-export async function signInWithEmail(email: string, pass: string): Promise<UserAuthProfile> {
-  const result = await signInWithEmailAndPassword(auth, email, pass);
-  clearLocalGuestProfile();
-  const profile = formatUserProfile(result.user);
-  if (!profile) throw new Error('Failed to sign in with email');
-  return profile;
-}
-
-/**
- * Optional Email/Password Sign-Up
- */
-export async function signUpWithEmail(email: string, pass: string): Promise<UserAuthProfile> {
-  const result = await createUserWithEmailAndPassword(auth, email, pass);
-  clearLocalGuestProfile();
-  const profile = formatUserProfile(result.user);
-  if (!profile) throw new Error('Failed to create user account');
-  return profile;
-}
-
-/**
- * Send password reset email
- */
-export async function resetPassword(email: string): Promise<void> {
-  await sendPasswordResetEmail(auth, email);
-}
-
-/**
- * Guest / Anonymous Sign-In (Zero friction)
- * Attempts Firebase anonymous sign-in, and gracefully falls back to local sandbox
- * if Anonymous Authentication is restricted/disabled by Firebase admin policy (auth/admin-restricted-operation).
+ * Local Guest Sandbox Sign-In (Zero friction, stays local to this browser)
  */
 export async function signInAsGuest(): Promise<UserAuthProfile> {
-  try {
-    const result = await signInAnonymously(auth);
-    const profile = formatUserProfile(result.user);
-    if (profile) {
-      clearLocalGuestProfile();
-      return profile;
-    }
-  } catch (err: any) {
-    console.info(
-      '[Firebase Auth Notice] Firebase Anonymous sign-in provider is restricted in Firebase Console (auth/admin-restricted-operation). Activating local guest sandbox mode seamlessly.',
-      err.code || err.message
-    );
-  }
-
-  // Graceful local guest profile
   const existing = getLocalGuestProfile();
   const profile: UserAuthProfile = existing || {
     uid: `guest_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
@@ -691,6 +656,53 @@ export async function fetchUserEntries(userId: string): Promise<JournalEntry[]> 
     if (local.length > 0) return local;
     handleFirestoreError(err, OperationType.LIST, path);
     return [];
+  }
+}
+
+/**
+ * Seed initial sample entries into user's private collection
+ */
+export async function seedSampleEntries(userId: string): Promise<JournalEntry[]> {
+  const currentAuthUid = auth.currentUser?.uid || getLocalGuestProfile()?.uid;
+  const targetUid = userId || currentAuthUid;
+  if (!targetUid) throw new Error('Authentication required: Current user UID is missing.');
+
+  const now = Date.now();
+  const seededList: JournalEntry[] = [];
+
+  for (let i = 0; i < SAMPLE_INITIAL_ENTRIES.length; i++) {
+    const sample = SAMPLE_INITIAL_ENTRIES[i];
+    const offsetMs = i * 24 * 3600 * 1000;
+    const entryId = `demo_${now}_${i}`;
+    const entryData: JournalEntry = {
+      ...sample,
+      id: entryId,
+      userId: targetUid,
+      createdAt: now - offsetMs,
+      updatedAt: now - offsetMs,
+      dateString: new Date(now - offsetMs).toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+      }),
+    };
+    await saveJournalEntry(entryData);
+    seededList.push(entryData);
+  }
+
+  return seededList;
+}
+
+/**
+ * Remove sample / demo entries from user's collection
+ */
+export async function clearDemoEntries(userId: string, entries: JournalEntry[]): Promise<void> {
+  const targetUid = userId || auth.currentUser?.uid || getLocalGuestProfile()?.uid;
+  if (!targetUid) return;
+
+  const demoEntries = entries.filter((e) => e.id.startsWith('demo_') || e.id.startsWith('entry_public_'));
+  for (const entry of demoEntries) {
+    await deleteJournalEntry(entry.id, targetUid);
   }
 }
 

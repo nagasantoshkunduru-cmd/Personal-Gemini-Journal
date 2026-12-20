@@ -12,7 +12,6 @@ import {
   Trash2,
   ChevronDown,
   ChevronUp,
-  Shield,
   FileText,
   CheckCircle,
   Copy,
@@ -449,11 +448,7 @@ ${entry.rawTranscript}
           </div>
 
           {/* Modal Footer */}
-          <div className="px-6 py-4 border-t border-[#1E1E20] bg-black flex items-center justify-between text-xs text-[#808080]">
-            <div className="flex items-center gap-1 text-[10px] font-bold uppercase text-[#4ADE80] bg-[#1A3020] border border-[#225030] px-2 py-1 rounded">
-              <Shield className="w-3.5 h-3.5" />
-              <span>Vault Protected: users/{entry.userId.slice(0, 6)}...</span>
-            </div>
+          <div className="px-6 py-4 border-t border-[#1E1E20] bg-black flex items-center justify-end text-xs text-[#808080]">
             <button
               id="entry-detail-done-btn"
               onClick={onClose}

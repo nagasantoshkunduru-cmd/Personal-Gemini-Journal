@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react';
-import type { JournalEntry, UserAuthProfile } from './types';
+import type { JournalEntry, UserAuthProfile, JournalPersonaRole } from './types';
 import {
   onAuthUserChanged,
   subscribeUserEntries,
   deleteJournalEntry,
   updateJournalEntryTitle,
   signInAsGuest,
+  seedSampleEntries,
+  clearDemoEntries,
 } from './lib/firebase';
 import { Navbar } from './components/Navbar';
 import { JournalList } from './components/JournalList';
@@ -25,6 +27,10 @@ export default function App() {
   const [history, setHistory] = useState<('journal' | 'analytics')[]>(['journal']);
   const [isChatting, setIsChatting] = useState(false);
   const [activeSessionTitle, setActiveSessionTitle] = useState('');
+  const [sessionInitialPrompt, setSessionInitialPrompt] = useState<string>('');
+  const [sessionInitialPersona, setSessionInitialPersona] = useState<JournalPersonaRole>('socratic');
+  const [sessionOpenVoiceStudio, setSessionOpenVoiceStudio] = useState<boolean>(false);
+  const [sessionOpenSearchGrounding, setSessionOpenSearchGrounding] = useState<boolean>(false);
   const [selectedEntry, setSelectedEntry] = useState<JournalEntry | null>(null);
   const [pendingEntryId, setPendingEntryId] = useState<string | null>(null);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
@@ -188,13 +194,45 @@ export default function App() {
     }
   };
 
-  const handleStartNewSession = () => {
+  const handleStartNewSession = (options?: {
+    prompt?: string;
+    title?: string;
+    persona?: JournalPersonaRole;
+    openVoiceStudio?: boolean;
+    openSearchGrounding?: boolean;
+  }) => {
     if (!currentUser || currentUser.isAnonymous) {
       setAuthModalStep('auth');
       setIsAuthModalOpen(true);
     } else {
-      setActiveSessionTitle('');
+      setActiveSessionTitle(options?.title || '');
+      setSessionInitialPrompt(options?.prompt || '');
+      setSessionInitialPersona(options?.persona || 'socratic');
+      setSessionOpenVoiceStudio(Boolean(options?.openVoiceStudio));
+      setSessionOpenSearchGrounding(Boolean(options?.openSearchGrounding));
       setIsChatting(true);
+    }
+  };
+
+  const handleSeedDemoEntries = async () => {
+    if (!currentUser || currentUser.isAnonymous) {
+      setAuthModalStep('auth');
+      setIsAuthModalOpen(true);
+      return;
+    }
+    try {
+      await seedSampleEntries(currentUser.uid);
+    } catch (err) {
+      console.error('Error seeding demo entries:', err);
+    }
+  };
+
+  const handleClearDemoEntries = async () => {
+    if (!currentUser) return;
+    try {
+      await clearDemoEntries(currentUser.uid, entries);
+    } catch (err) {
+      console.error('Error clearing demo entries:', err);
     }
   };
 
@@ -342,15 +380,24 @@ export default function App() {
       />
 
       {/* Main Content Area */}
-      <main className={`flex-1 ${isChatting ? 'flex flex-col min-h-0 overflow-hidden' : ''}`}>
+      <main className={`relative z-10 flex-1 ${isChatting ? 'flex flex-col min-h-0 overflow-hidden' : ''}`}>
         {/* If user is active in interactive Journal Chat Session */}
         {isChatting ? (
           <JournalChat
             currentUser={currentUser}
             sessionTitle={activeSessionTitle}
+            initialPrompt={sessionInitialPrompt}
+            initialPersona={sessionInitialPersona}
+            initialOpenVoiceStudio={sessionOpenVoiceStudio}
+            initialOpenSearchGrounding={sessionOpenSearchGrounding}
             onSessionTitleChange={setActiveSessionTitle}
             onSessionSaved={handleSessionSaved}
-            onCancel={() => setIsChatting(false)}
+            onCancel={() => {
+              setIsChatting(false);
+              setSessionInitialPrompt('');
+              setSessionOpenVoiceStudio(false);
+              setSessionOpenSearchGrounding(false);
+            }}
             onRequireAuth={() => setIsAuthModalOpen(true)}
           />
         ) : (
@@ -363,6 +410,11 @@ export default function App() {
                 onSelectEntry={(entry) => setSelectedEntry(entry)}
                 onNewSession={handleStartNewSession}
                 onUpdateTitle={handleUpdateEntryTitle}
+                onSeedDemoEntries={handleSeedDemoEntries}
+                onClearDemoEntries={handleClearDemoEntries}
+                onOpenVoiceStudio={() => handleStartNewSession({ openVoiceStudio: true })}
+                onOpenSearchGrounding={() => handleStartNewSession({ openSearchGrounding: true })}
+                onOpenAnalytics={() => handleSetActiveView('analytics')}
               />
             ) : (
               <SentimentAnalytics
@@ -380,7 +432,7 @@ export default function App() {
         <div className="fixed bottom-6 right-6 z-30 animate-in fade-in slide-in-from-bottom-4 duration-300">
           <button
             id="floating-new-entry-btn"
-            onClick={handleStartNewSession}
+            onClick={() => handleStartNewSession()}
             className="btn-primary-cta flex items-center gap-2.5 px-4 py-3 bg-white hover:bg-neutral-100 text-neutral-900 rounded-full shadow-2xl border border-neutral-300 hover:border-neutral-400 hover:scale-105 active:scale-95 transition-all cursor-pointer group"
             title="Start New Journal Entry"
           >

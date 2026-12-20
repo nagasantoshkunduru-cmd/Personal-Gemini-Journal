@@ -137,7 +137,7 @@ export function Navbar({
                     Gemini Journal
                   </span>
                   <span className="hidden lg:inline-block text-[10px] uppercase tracking-widest text-[#808080] font-bold mt-0.5">
-                    GCP • Firestore Isolated • Gemini 3.6 Flash
+                    Reflective Intelligence • Gemini 3.6 Flash
                   </span>
                 </div>
               </div>
@@ -583,7 +583,7 @@ export function Navbar({
           {/* Info Footer */}
           <div className="pt-2 text-center">
             <span className="text-[10px] text-[#606060] font-mono">
-              Cloud Run • Firestore Isolated • Gemini 3.6 Flash
+              Reflective Intelligence • Gemini 3.6 Flash
             </span>
           </div>
         </div>

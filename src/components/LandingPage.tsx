@@ -102,36 +102,48 @@ export function LandingPage({
               <span>Sign Up</span>
               <ArrowRight className="w-4 h-4 text-neutral-950 group-hover:translate-x-1 transition-transform" />
             </button>
+
+            {/* Guest Sandbox Button */}
+            {onOpenSandbox && (
+              <button
+                id="landing-hero-sandbox-btn"
+                onClick={onOpenSandbox}
+                className="w-full sm:w-auto min-w-[150px] px-6 py-3 sm:py-3.5 rounded-full bg-neutral-900/80 hover:bg-neutral-800 border border-neutral-700/80 hover:border-neutral-500 text-neutral-300 hover:text-white font-medium text-sm sm:text-base shadow-lg transition-all hover:scale-[1.03] active:scale-95 cursor-pointer flex items-center justify-center gap-2"
+                title="Explore Dashboard as Guest"
+              >
+                <span>Guest Explorer</span>
+              </button>
+            )}
           </div>
 
           {/* 4. COSMIC CAPABILITY HIGHLIGHTS */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-4 w-full max-w-3xl mt-2 text-left">
-            <div className="p-4 sm:p-5 rounded-2xl bg-white/[0.02] hover:bg-white/[0.04] border border-white/[0.08] backdrop-blur-md transition-all hover:-translate-y-1">
-              <div className="w-9 h-9 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400 mb-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-4 w-full max-w-3xl mt-2 text-left opacity-100 visible">
+            <div className="p-4 sm:p-5 rounded-2xl bg-white/[0.02] hover:bg-white/[0.04] border border-white/[0.08] backdrop-blur-md transition-all hover:-translate-y-1 opacity-100 visible">
+              <div className="w-9 h-9 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400 mb-3 opacity-100 visible">
                 <Brain className="w-4 h-4" />
               </div>
-              <h3 className="text-sm font-semibold text-white mb-1">4 Cognitive Personas</h3>
-              <p className="text-xs text-neutral-400 leading-relaxed">
+              <h3 className="text-sm font-semibold text-white mb-1 opacity-100 visible">4 Cognitive Personas</h3>
+              <p className="text-xs text-neutral-400 leading-relaxed opacity-100 visible">
                 Choose Socratic inquiry, CBT reframing, Creative Muse, or Compassionate active listening.
               </p>
             </div>
 
-            <div className="p-4 sm:p-5 rounded-2xl bg-white/[0.02] hover:bg-white/[0.04] border border-white/[0.08] backdrop-blur-md transition-all hover:-translate-y-1">
-              <div className="w-9 h-9 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-400 mb-3">
+            <div className="p-4 sm:p-5 rounded-2xl bg-white/[0.02] hover:bg-white/[0.04] border border-white/[0.08] backdrop-blur-md transition-all hover:-translate-y-1 opacity-100 visible">
+              <div className="w-9 h-9 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-400 mb-3 opacity-100 visible">
                 <Mic className="w-4 h-4" />
               </div>
-              <h3 className="text-sm font-semibold text-white mb-1">Gemini Live Voice</h3>
-              <p className="text-xs text-neutral-400 leading-relaxed">
+              <h3 className="text-sm font-semibold text-white mb-1 opacity-100 visible">Gemini Live Voice</h3>
+              <p className="text-xs text-neutral-400 leading-relaxed opacity-100 visible">
                 Real-time bidirectional speech conversation over WebSockets with live audio interruption.
               </p>
             </div>
 
-            <div className="p-4 sm:p-5 rounded-2xl bg-white/[0.02] hover:bg-white/[0.04] border border-white/[0.08] backdrop-blur-md transition-all hover:-translate-y-1">
-              <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 mb-3">
+            <div className="p-4 sm:p-5 rounded-2xl bg-white/[0.02] hover:bg-white/[0.04] border border-white/[0.08] backdrop-blur-md transition-all hover:-translate-y-1 opacity-100 visible">
+              <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 mb-3 opacity-100 visible">
                 <Lock className="w-4 h-4" />
               </div>
-              <h3 className="text-sm font-semibold text-white mb-1">Zero-Trust Isolation</h3>
-              <p className="text-xs text-neutral-400 leading-relaxed">
+              <h3 className="text-sm font-semibold text-white mb-1 opacity-100 visible">Zero-Trust Isolation</h3>
+              <p className="text-xs text-neutral-400 leading-relaxed opacity-100 visible">
                 Owner-bound Firestore security rules and server-side secret proxy protect your private thoughts.
               </p>
             </div>

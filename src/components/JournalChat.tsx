@@ -55,6 +55,10 @@ import { AudioVisualizer } from './AudioVisualizer';
 interface JournalChatProps {
   currentUser: UserAuthProfile | null;
   sessionTitle?: string;
+  initialPrompt?: string;
+  initialPersona?: JournalPersonaRole;
+  initialOpenVoiceStudio?: boolean;
+  initialOpenSearchGrounding?: boolean;
   onSessionTitleChange?: (title: string) => void;
   onSessionSaved: (newEntryId: string) => void;
   onCancel: () => void;
@@ -150,15 +154,19 @@ const DEFAULT_PROMPTS = [
 export function JournalChat({
   currentUser,
   sessionTitle = '',
+  initialPrompt,
+  initialPersona,
+  initialOpenVoiceStudio,
+  initialOpenSearchGrounding,
   onSessionTitleChange,
   onSessionSaved,
   onCancel,
   onRequireAuth,
 }: JournalChatProps) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [inputText, setInputText] = useState('');
+  const [inputText, setInputText] = useState(initialPrompt || '');
   const [customTitle, setCustomTitle] = useState(sessionTitle || '');
-  const [selectedPersona, setSelectedPersona] = useState<JournalPersonaRole>('socratic');
+  const [selectedPersona, setSelectedPersona] = useState<JournalPersonaRole>(initialPersona || 'socratic');
   const [selectedModelTier, setSelectedModelTier] = useState<ModelTier>('gemini-3.6-flash');
   const [useSearchGrounding, setUseSearchGrounding] = useState<boolean>(false);
   const [isAiReplying, setIsAiReplying] = useState(false);
@@ -168,8 +176,8 @@ export function JournalChat({
   const [showDiscardConfirm, setShowDiscardConfirm] = useState(false);
 
   // Modals
-  const [isVoiceStudioOpen, setIsVoiceStudioOpen] = useState(false);
-  const [isSearchGroundingOpen, setIsSearchGroundingOpen] = useState(false);
+  const [isVoiceStudioOpen, setIsVoiceStudioOpen] = useState(Boolean(initialOpenVoiceStudio));
+  const [isSearchGroundingOpen, setIsSearchGroundingOpen] = useState(Boolean(initialOpenSearchGrounding));
 
   // Audio Playback
   const [playingMessageId, setPlayingMessageId] = useState<string | null>(null);
@@ -1262,11 +1270,11 @@ Select a persona or model tier above, choose a starter prompt, enable Google Sea
           <div ref={messagesEndRef} />
         </div>
 
-        {/* Suggested Starter Prompts - Compact on mobile */}
+        {/* Suggested Starter Prompts - Always visible by default */}
         {userMessagesCount < 2 && (
-          <div className="px-3 sm:px-6 py-1.5 sm:py-2 bg-black border-t border-[#1E1E20]">
-            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-              <span className="text-[10px] uppercase tracking-widest text-[#606060] font-bold shrink-0 flex items-center gap-1">
+          <div className="px-3 sm:px-6 py-1.5 sm:py-2 bg-black border-t border-[#1E1E20] opacity-100 visible">
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar opacity-100 visible">
+              <span className="text-[10px] uppercase tracking-widest text-[#808080] font-bold shrink-0 flex items-center gap-1 opacity-100 visible">
                 <Lightbulb className="w-3 h-3 text-[#4285F4]" />
                 <span className="hidden sm:inline">Starters:</span>
               </span>
@@ -1274,7 +1282,7 @@ Select a persona or model tier above, choose a starter prompt, enable Google Sea
                 <button
                   key={idx}
                   onClick={() => handleSendMessage(p.prompt)}
-                  className="whitespace-nowrap px-2.5 py-1 bg-black hover:bg-white/[0.06] text-[#A0A0A0] hover:text-[#E0E0E0] text-[11px] rounded-lg border border-[#2A2A2D] hover:border-[#3A3A3D] transition shrink-0 shadow-xs cursor-pointer"
+                  className="whitespace-nowrap px-2.5 py-1 bg-black hover:bg-white/[0.06] text-[#C0C0C0] hover:text-white text-[11px] rounded-lg border border-[#2A2A2D] hover:border-[#3A3A3D] transition shrink-0 shadow-xs cursor-pointer opacity-100 visible"
                 >
                   {p.title}
                 </button>
